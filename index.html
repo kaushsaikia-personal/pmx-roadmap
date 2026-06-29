@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PMX Acquiring Roadmap — Living Document</title>
+<style>
+  :root{
+    --navy:#0B1F3A; --navy-soft:#13314f;
+    --ink:#1a2330; --muted:#5e6b7e; --faint:#9aa6b6;
+    --line:#e3e8ef; --line-soft:#eef2f7;
+    --paper:#fff; --bg:#f5f7fa;
+    --accent:#1f6fd6; --accent-deep:#1559b0;
+    --p1:#1f6fd6; --p2:#0e9488; --p3:#7c5cd6;
+    --done:#1f9d5a; --prog:#1f6fd6; --plan:#9aa6b6; --hold:#d08a17;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:26px 22px 90px;}
+
+  /* Masthead */
+  header.masthead{background:var(--navy);color:#fff;border-radius:14px;padding:26px 30px;position:relative;overflow:hidden;}
+  header.masthead::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;
+    background:radial-gradient(circle at center,rgba(31,111,214,.35),transparent 70%);}
+  .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9db8de;font-weight:600;margin:0 0 9px;}
+  header.masthead h1{margin:0;font-size:27px;line-height:1.15;font-weight:700;letter-spacing:-.01em;}
+  header.masthead p.sub{margin:9px 0 0;color:#c4d2e6;font-size:14px;max-width:760px;}
+
+  /* Toolbar */
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:10px 14px;margin-top:14px;position:sticky;top:8px;z-index:30;box-shadow:0 1px 3px rgba(16,30,54,.05);}
+  .savestate{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px;margin-right:auto;}
+  .dot-led{width:8px;height:8px;border-radius:50%;background:var(--done);box-shadow:0 0 0 3px rgba(31,157,90,.15);}
+  .dot-led.dirty{background:var(--hold);box-shadow:0 0 0 3px rgba(208,138,23,.15);}
+  button.tbtn{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 12px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  button.tbtn:hover{border-color:var(--accent);color:var(--accent-deep);}
+  button.tbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  button.tbtn.primary:hover{background:var(--accent-deep);color:#fff;}
+  button.tbtn.danger:hover{border-color:#d04a3a;color:#c0392b;}
+
+  /* Tabs */
+  nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:16px;border-bottom:2px solid var(--line);padding-bottom:0;}
+  .tab{font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:transparent;border:none;
+    padding:10px 14px 11px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;border-radius:6px 6px 0 0;
+    display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+  .tab:hover{color:var(--ink);background:#eef2f7;}
+  .tab.active{color:var(--navy);border-bottom-color:var(--accent);}
+  .tab.dash{color:var(--accent-deep);}
+  .tab .pdot{width:8px;height:8px;border-radius:2px;display:inline-block;}
+
+  main{margin-top:22px;}
+
+  /* Caveat */
+  .caveat{background:#fff7e8;border:1px solid #f0d79b;border-left:4px solid var(--hold);border-radius:10px;
+    padding:11px 15px;font-size:12.5px;color:#6b5420;margin-bottom:20px;}
+  .caveat b{color:#7a5b10;}
+
+  /* Stat cards */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:15px 16px;box-shadow:0 1px 2px rgba(16,30,54,.04);}
+  .stat .n{font-size:28px;font-weight:700;color:var(--navy);line-height:1;}
+  .stat .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600;margin-top:7px;}
+  .stat .l b{display:block;color:var(--ink);text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;margin-top:3px;}
+
+  .section-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0 12px;flex-wrap:wrap;}
+  .section-h h2{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .legend{display:flex;flex-wrap:wrap;gap:13px;font-size:11.5px;color:var(--muted);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:11px;height:11px;border-radius:3px;display:inline-block;}
+
+  /* Gantt */
+  .gantt-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 0;overflow-x:auto;
+    box-shadow:0 1px 2px rgba(16,30,54,.04);margin-bottom:24px;}
+  table.gantt{border-collapse:collapse;width:100%;min-width:880px;}
+  .g-corner,.g-q{border-bottom:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.05em;}
+  .g-corner{text-align:left;padding:13px 16px 11px;}
+  .g-q{text-align:center;padding:13px 4px 10px;}
+  .g-q small{display:block;font-weight:500;color:var(--faint);font-size:9.5px;letter-spacing:.06em;margin-top:2px;}
+  .grow{border-bottom:1px solid var(--line-soft);}
+  .grow:last-child{border-bottom:none;}
+  .g-name{padding:0 16px;height:50px;vertical-align:middle;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;}
+  .g-name:hover{color:var(--accent-deep);}
+  .g-cell{border-left:1px solid var(--line-soft);height:50px;}
+  .g-cell:first-child{border-left:1px solid var(--line);}
+  .bar-layer{position:absolute;inset:0;pointer-events:none;}
+  .bar{position:absolute;height:22px;top:14px;border-radius:6px;display:flex;align-items:center;padding:0 9px;
+    color:#fff;font-size:11px;font-weight:600;white-space:nowrap;box-shadow:0 1px 3px rgba(16,30,54,.18);overflow:hidden;}
+  .bar.p1{background:linear-gradient(90deg,var(--p1),#2f82e8);}
+  .bar.p2{background:linear-gradient(90deg,var(--p2),#13b1a2);}
+  .bar.p3{background:linear-gradient(90deg,var(--p3),#9170e6);}
+  .bar.tentative{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 7px,rgba(255,255,255,0) 7px 14px);}
+
+  /* Summary table */
+  .detail-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(16,30,54,.04);}
+  table.detail{border-collapse:collapse;width:100%;font-size:13px;}
+  table.detail thead th{text-align:left;background:#f7f9fc;color:var(--muted);font-size:10.5px;letter-spacing:.06em;
+    text-transform:uppercase;font-weight:700;padding:11px 15px;border-bottom:1px solid var(--line);}
+  table.detail tbody td{padding:13px 15px;border-bottom:1px solid var(--line-soft);vertical-align:top;}
+  table.detail tbody tr:last-child td{border-bottom:none;}
+  table.detail tbody tr.clk{cursor:pointer;}
+  table.detail tbody tr.clk:hover{background:#f7faff;}
+  .phase-row td{background:var(--navy);color:#fff;font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 15px;}
+  .phase-row td .pdot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:9px;vertical-align:middle;}
+  .init-name{font-weight:600;color:var(--ink);}
+  .init-name .sub{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:2px;}
+  .eta{font-weight:700;color:var(--navy);white-space:nowrap;}
+  .eta small{display:block;font-weight:500;color:var(--plan);font-size:10px;letter-spacing:.03em;text-transform:uppercase;margin-top:2px;}
+  .deps-mini{color:var(--muted);font-size:12px;margin:0;padding-left:15px;}
+  .owner{color:var(--muted);font-size:12px;}
+
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .pill.live{background:#e4f6ec;color:#157a43;}
+  .pill.prog{background:#e6f0fc;color:var(--accent-deep);}
+  .pill.plan{background:#eef1f5;color:#5e6b7e;}
+  .pill.hold{background:#fcf1dc;color:#9a6a10;}
+  .pill.ns{background:#f1f3f6;color:#7a8696;}
+
+  /* Editor (initiative tab) */
+  .editor{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px 26px;box-shadow:0 1px 2px rgba(16,30,54,.04);}
+  .ed-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;
+    padding-bottom:18px;border-bottom:1px solid var(--line-soft);}
+  .ed-top .crumb{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:6px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px 20px;}
+  .fld{display:flex;flex-direction:column;gap:6px;margin-bottom:4px;}
+  .fld label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);}
+  .fld input,.fld select,.fld textarea{font:inherit;font-size:14px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px;width:100%;transition:border-color .12s,box-shadow .12s;}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,111,214,.12);}
+  .fld input:disabled,.fld select:disabled,.fld textarea:disabled,.listrow input:disabled,.listrow select:disabled{
+    background:#f7f9fc;color:var(--ink);opacity:1;cursor:default;border-color:var(--line-soft);}
+  .fld textarea{min-height:120px;resize:vertical;line-height:1.55;}
+  .fld input.big{font-size:17px;font-weight:600;}
+  .ed-block{margin-top:22px;}
+  .ed-block > h3{margin:0 0 11px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;
+    display:flex;align-items:center;justify-content:space-between;}
+  .listrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+  .listrow input,.listrow select{font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;}
+  .listrow input:focus,.listrow select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,111,214,.12);}
+  .listrow .grow{flex:1;}
+  .rm{border:none;background:#f1f3f6;color:#90455b;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:16px;line-height:1;flex:none;}
+  .rm:hover{background:#fbe6ea;}
+  .addbtn{font:inherit;font-size:12.5px;font-weight:600;color:var(--accent-deep);background:#eef4fc;border:1px dashed #b8d2f2;
+    padding:8px 12px;border-radius:8px;cursor:pointer;}
+  .addbtn:hover{background:#e2eefc;}
+  .ms-grid{display:grid;grid-template-columns:1fr 140px 130px 30px;gap:8px;align-items:center;}
+  .ms-head{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);font-weight:700;}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr;}.ms-grid{grid-template-columns:1fr;}.ms-head{display:none;}}
+
+  .hint{font-size:11.5px;color:var(--faint);margin-top:4px;}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;
+    padding:11px 18px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 8px 24px rgba(11,31,58,.3);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* Login gate */
+  .login-overlay{position:fixed;inset:0;background:linear-gradient(160deg,#0B1F3A,#13314f);
+    display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .login-card{background:#fff;border-radius:16px;padding:34px 32px;width:100%;max-width:380px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:left;}
+  .login-card .le{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:10px;}
+  .login-card h2{margin:0 0 6px;font-size:22px;color:var(--navy);}
+  .login-card p{margin:0 0 18px;font-size:13.5px;color:var(--muted);}
+  .login-card input{font:inherit;font-size:15px;width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 13px;}
+  .login-card input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,111,214,.14);}
+  .login-card button{font:inherit;font-size:14px;font-weight:600;width:100%;margin-top:12px;border:none;
+    background:var(--accent);color:#fff;padding:12px;border-radius:10px;cursor:pointer;}
+  .login-card button:hover{background:var(--accent-deep);}
+  .login-err{margin-top:12px;font-size:12.5px;color:#c0392b;min-height:16px;}
+
+  @media print{
+    .toolbar,nav.tabs,.editor .rm,.addbtn{display:none !important;}
+    body{background:#fff;}.gantt-card,.detail-card,header.masthead{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div id="login" class="login-overlay">
+  <div class="login-card">
+    <div class="le">PayerMax · Roadmap</div>
+    <h2>Enter password</h2>
+    <p>This roadmap is password-protected.</p>
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password">
+    <button id="loginBtn">Unlock</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">PayerMax · Acquiring &amp; Merchant Platform</p>
+    <h1 id="docTitle">Product Roadmap — Living Document</h1>
+    <p class="sub">eCommerce go-live, in-store / POS, and the merchant platform. Edit any field on the initiative tabs — the dashboard updates automatically and changes are saved in this browser.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="savestate"><span class="dot-led" id="led"></span><span id="saveTxt">All changes saved</span></div>
+    <button class="tbtn" id="btnMode">✎ Enable editing</button>
+    <button class="tbtn primary" id="btnSave">Save now</button>
+    <button class="tbtn" id="btnAdd">+ Add initiative</button>
+    <button class="tbtn" id="btnExport">Export backup</button>
+    <button class="tbtn" id="btnImport">Import backup</button>
+    <button class="tbtn" id="btnPrint">Print / PDF</button>
+    <button class="tbtn" id="btnRefresh">↻ Refresh</button>
+    <button class="tbtn danger" id="btnReset">Reset</button>
+    <button class="tbtn" id="btnLogout">Log out</button>
+    <input type="file" id="fileImport" accept="application/json,.json" style="display:none">
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== config ===================== */
+const KEY = "pmx_roadmap_v2";
+const QUARTERS = ["Q3 ’26","Q4 ’26","Q1 ’27","Q2 ’27","Q3 ’27","Q4 ’27"];
+const QSUB     = ["Jul–Sep","Oct–Dec","Jan–Mar","Apr–Jun","Jul–Sep","Oct–Dec"];
+
+const PHASES = {
+  ecom:    {label:"Phase 1 · eCommerce acquiring", short:"eCom",     color:"var(--p1)", cls:"p1"},
+  pos:     {label:"Phase 2 · In-store / POS",       short:"POS",      color:"var(--p2)", cls:"p2"},
+  platform:{label:"Phase 3 · Merchant platform",    short:"Platform", color:"var(--p3)", cls:"p3"},
+};
+const PHASE_ORDER = ["ecom","pos","platform"];
+
+const STATUS = {
+  live:{txt:"Live"}, prog:{txt:"In progress"}, hold:{txt:"At risk"},
+  plan:{txt:"Planned"}, ns:{txt:"Not started"},
+};
+
+/* ===================== default seed ===================== */
+function seed(){
+  return {
+    meta:{version:"v0.1", updated:nowStr(), title:"Product Roadmap — Living Document"},
+    items:[
+      {id:id(), short:"eCom · Visa", phase:"ecom",
+       name:"eCom go-live — Visa", sub:"Card-not-present acquiring on Visa",
+       status:"prog", eta:"Q3 2026", etaNote:"target", start:0, end:0, tentative:false, owner:"TBD",
+       deps:["IC × PMX BIN sponsorship live","MPGS gateway setup","Visa scheme testing","Settlement & recon path validated"],
+       milestones:[{title:"Visa scheme testing sign-off",status:"prog",date:""},{title:"Production go-live",status:"plan",date:""}],
+       notes:"Closest to go-live — cert & scheme testing already in flight."},
+
+      {id:id(), short:"eCom · Mastercard", phase:"ecom",
+       name:"eCom go-live — Mastercard", sub:"Card-not-present acquiring on Mastercard",
+       status:"prog", eta:"Q3 2026", etaNote:"target", start:0, end:0, tentative:false, owner:"TBD",
+       deps:["IC × PMX BIN sponsorship live","MPGS gateway setup","Mastercard scheme testing","Settlement & recon path validated"],
+       milestones:[{title:"Mastercard scheme testing sign-off",status:"prog",date:""},{title:"Production go-live",status:"plan",date:""}],
+       notes:"Runs alongside Visa on the same gateway / BIN sponsorship."},
+
+      {id:id(), short:"eCom · Amex", phase:"ecom",
+       name:"eCom go-live — Amex", sub:"Card-not-present acquiring on American Express",
+       status:"plan", eta:"Q4 2026", etaNote:"estimate", start:0, end:1, tentative:true, owner:"TBD",
+       deps:["eCom V/MC live (predecessor)","Amex onboarding / cert track","Amex scheme testing","Scheme-specific recon & settlement"],
+       milestones:[{title:"Amex onboarding",status:"plan",date:""},{title:"Amex cert sign-off",status:"plan",date:""}],
+       notes:"Separate certification track from V/MC; sequence after V/MC go-live."},
+
+      {id:id(), short:"eCom · Jaywan", phase:"ecom",
+       name:"eCom go-live — Jaywan", sub:"Card-not-present acquiring on Jaywan (UAE domestic scheme)",
+       status:"prog", eta:"Q4 2026", etaNote:"estimate", start:0, end:1, tentative:true, owner:"TBD",
+       deps:["eCom V/MC live (predecessor)","Jaywan certification","Domestic scheme settlement & recon"],
+       milestones:[{title:"Jaywan certification",status:"prog",date:""},{title:"Production go-live",status:"plan",date:""}],
+       notes:"Jaywan certification already in progress."},
+
+      {id:id(), short:"POS + L3", phase:"pos",
+       name:"POS go-live + L3 cert — Sunmi P3 / P3 Air", sub:"In-store card-present acquiring on certified hardware",
+       status:"plan", eta:"Q1 2027", etaNote:"estimate", start:0, end:2, tentative:true, owner:"Affan (TBC)",
+       deps:["POS project initiation (with Affan / ISU)","EMV L1/L2 device readiness (Sunmi P3, P3 Air)","Scheme L3 brand certification","Terminal estate & key injection / TMS"],
+       milestones:[{title:"Project initiation",status:"plan",date:""},{title:"L3 brand certification",status:"plan",date:""},{title:"Pilot go-live",status:"plan",date:""}],
+       notes:"L3 brand certification is the long-pole; sequence per scheme."},
+
+      {id:id(), short:"SoftPOS", phase:"pos",
+       name:"SoftPOS", sub:"Tap-to-phone acceptance (no dedicated terminal)",
+       status:"ns", eta:"Q2 2027", etaNote:"estimate", start:2, end:3, tentative:true, owner:"TBD",
+       deps:["POS go-live (predecessor)","SoftPOS SDK / vendor selection","MPoC / scheme attestation & security eval","Device fleet & merchant onboarding flow"],
+       milestones:[{title:"Vendor / SDK selection",status:"plan",date:""},{title:"MPoC attestation",status:"plan",date:""}],
+       notes:"Builds on POS rails; gated by MPoC attestation timelines."},
+
+      {id:id(), short:"Merchant Portal", phase:"platform",
+       name:"Merchant Portal", sub:"Self-service portal — txns, settlements, reporting",
+       status:"prog", eta:"Q4 2026", etaNote:"MVP estimate", start:0, end:2, tentative:true, owner:"TBD",
+       deps:["Core platform & data APIs","Reporting / settlement data feeds","Auth & merchant identity","Design system"],
+       milestones:[{title:"MVP release",status:"plan",date:""}],
+       notes:"MVP first, then iterate. Foundation for self-onboarding."},
+
+      {id:id(), short:"Onboarding → POP", phase:"platform",
+       name:"Migrate merchant onboarding to POP", sub:"Move onboarding workflows onto POP",
+       status:"plan", eta:"Q1 2027", etaNote:"estimate", start:1, end:2, tentative:true, owner:"TBD",
+       deps:["POP platform readiness","Onboarding / KYB workflow build on POP","Data migration from legacy onboarding","Parallel-run & cutover plan"],
+       milestones:[{title:"Workflow build on POP",status:"plan",date:""},{title:"Cutover",status:"plan",date:""}],
+       notes:"Prerequisite for portal self-onboarding."},
+
+      {id:id(), short:"Self-onboarding", phase:"platform",
+       name:"Self-onboarding in Merchant Portal", sub:"Merchant-initiated sign-up & activation",
+       status:"ns", eta:"Q2 2027", etaNote:"estimate", start:2, end:3, tentative:true, owner:"TBD",
+       deps:["Merchant Portal live (predecessor)","Onboarding migrated to POP (predecessor)","Automated KYC / KYB & risk screening","Pricing / contract self-serve"],
+       milestones:[{title:"KYC/KYB automation",status:"plan",date:""},{title:"Self-serve launch",status:"plan",date:""}],
+       notes:"End-state: merchant onboards with minimal manual touch."},
+    ],
+  };
+}
+
+/* ===================== storage layer (Cloudflare D1 via /api/roadmap) ===================== */
+const API = "/api/roadmap";
+let PASSWORD = "";
+try{ PASSWORD = sessionStorage.getItem("rm_pass") || ""; }catch(e){}
+const Store = {
+  async get(_k){
+    const r = await fetch(API, {headers:{"x-rm-pass":PASSWORD}});
+    if(r.status===401){ const e=new Error("unauthorized"); e.code=401; throw e; }
+    if(!r.ok) throw new Error("load failed "+r.status);
+    const d = await r.json();
+    return d.json || null;
+  },
+  async set(_k,v){
+    const r = await fetch(API, {method:"PUT", headers:{"x-rm-pass":PASSWORD,"content-type":"application/json"}, body:v});
+    if(r.status===401){ const e=new Error("unauthorized"); e.code=401; throw e; }
+    if(!r.ok) throw new Error("save failed "+r.status);
+    return true;
+  }
+};
+
+/* ===================== helpers ===================== */
+function id(){ return "i"+Math.random().toString(36).slice(2,9); }
+function nowStr(){ const d=new Date();
+  return d.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function etaRank(s){ const m=/Q([1-4]).{0,4}(\d{2,4})/.exec(s||""); if(!m) return Infinity; let y=+m[2]; if(y<100)y+=2000; return y*4+(+m[1]); }
+
+/* ===================== state ===================== */
+let state = seed();
+let active = "dash";
+let saveTimer=null, dirty=false;
+let editMode = (location.hash.slice(1)==="edit");   // view-only by default; #edit unlocks
+
+let booted=false;
+function boot(){ wireLogin(); if(PASSWORD){ afterAuth(); } else { showLogin(); } }
+
+function showLogin(msg){
+  const o=document.getElementById("login"); o.style.display="flex";
+  document.getElementById("loginErr").textContent=msg||"";
+  const p=document.getElementById("loginPass"); p.value=""; setTimeout(()=>p.focus(),50);
+}
+function hideLogin(){ document.getElementById("login").style.display="none"; }
+function wireLogin(){
+  const go=async()=>{
+    PASSWORD = document.getElementById("loginPass").value || "";
+    try{ sessionStorage.setItem("rm_pass", PASSWORD); }catch(e){}
+    document.getElementById("loginErr").textContent="Checking…";
+    await afterAuth();
+  };
+  document.getElementById("loginBtn").onclick=go;
+  document.getElementById("loginPass").addEventListener("keydown",e=>{ if(e.key==="Enter") go(); });
+}
+
+async function afterAuth(){
+  try{
+    let raw = await Store.get(KEY);
+    if(raw){ try{ const p=JSON.parse(raw); if(p&&p.items) state=p; }catch(e){} }
+    else { state=seed(); await Store.set(KEY, JSON.stringify(state)); }   // seed empty DB on first run
+    if(!state.meta) state.meta={version:"v0.1",updated:nowStr(),title:"Product Roadmap — Living Document"};
+    hideLogin();
+    document.getElementById("docTitle").textContent = state.meta.title || "Product Roadmap — Living Document";
+    if(!booted){ wireToolbar(); booted=true; }
+    renderTabs(); show("dash");
+  }catch(e){
+    if(e.code===401){ PASSWORD=""; try{sessionStorage.removeItem("rm_pass");}catch(_){} showLogin("Wrong password — try again."); }
+    else { showLogin("Couldn’t reach the server. Check your connection and try again."); }
+  }
+}
+
+/* ===================== save ===================== */
+function markDirty(){ dirty=true; const led=document.getElementById("led"); led.classList.add("dirty");
+  document.getElementById("saveTxt").textContent="Unsaved changes…"; scheduleSave(); }
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(save,600); }
+async function save(){
+  state.meta.updated = nowStr();
+  const led=document.getElementById("led"), txt=document.getElementById("saveTxt");
+  try{
+    await Store.set(KEY, JSON.stringify(state));
+    dirty=false; led.classList.remove("dirty");
+    if(editMode) txt.textContent = "Saved to server · "+state.meta.updated;
+  }catch(e){
+    if(e.code===401){ showLogin("Session expired — re-enter the password."); }
+    else { led.classList.add("dirty"); txt.textContent="Couldn’t save — retrying…"; clearTimeout(saveTimer); saveTimer=setTimeout(save,3000); }
+  }
+}
+
+/* ===================== tabs ===================== */
+function renderTabs(){
+  const tabs=document.getElementById("tabs");
+  let html = `<button class="tab dash ${active==='dash'?'active':''}" data-id="dash">▦ Dashboard</button>`;
+  state.items.forEach(it=>{
+    const c=PHASES[it.phase]?PHASES[it.phase].color:"var(--muted)";
+    html += `<button class="tab ${active===it.id?'active':''}" data-id="${it.id}"><span class="pdot" style="background:${c}"></span>${esc(it.short||it.name)}</button>`;
+  });
+  tabs.innerHTML=html;
+  tabs.querySelectorAll(".tab").forEach(b=> b.onclick=()=>show(b.dataset.id));
+}
+function show(tabId){
+  active=tabId;
+  renderTabs();
+  if(tabId==="dash") renderDashboard();
+  else renderEditor(tabId);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ===================== dashboard ===================== */
+function renderDashboard(){
+  const items=state.items;
+  const count=s=>items.filter(i=>i.status===s).length;
+  const live=count("live"), prog=count("prog"), hold=count("hold"), planned=count("plan")+count("ns");
+  // next go-live
+  let next=null;
+  items.filter(i=>i.status!=="live").forEach(i=>{ const r=etaRank(i.eta); if(r<Infinity && (!next||r<next.r)) next={r,name:i.short||i.name,eta:i.eta}; });
+
+  const stat=(n,l,sub)=>`<div class="stat"><div class="n">${n}</div><div class="l">${l}${sub?`<b>${esc(sub)}</b>`:""}</div></div>`;
+
+  let html = `<div class="caveat"><b>ETAs are placeholder estimates.</b> First-pass sequencing, not validated against internal plans. Edit each ETA on its tab as real dates firm up.</div>`;
+
+  html += `<div class="stats">
+    ${stat(items.length,"Initiatives")}
+    ${stat(live,"Live")}
+    ${stat(prog,"In progress")}
+    ${stat(hold,"At risk")}
+    ${stat(planned,"Planned / not started")}
+    ${stat(next?next.eta:"—", "Next go-live", next?next.name:"")}
+  </div>`;
+
+  // gantt
+  html += `<div class="section-h"><h2>Timeline</h2><div class="legend">
+    <span><i class="swatch" style="background:var(--p1)"></i>eCom</span>
+    <span><i class="swatch" style="background:var(--p2)"></i>POS</span>
+    <span><i class="swatch" style="background:var(--p3)"></i>Platform</span>
+    <span><i class="swatch" style="background:repeating-linear-gradient(45deg,#9aa6b6 0 5px,#cdd5df 5px 10px)"></i>tentative</span>
+  </div></div>`;
+  html += `<div class="gantt-card"><table class="gantt"><thead><tr><th class="g-corner" style="width:280px">Initiative</th>`;
+  QUARTERS.forEach((q,i)=> html+=`<th class="g-q">${q}<small>${QSUB[i]}</small></th>`);
+  html += `</tr></thead><tbody>`;
+  const COLS=QUARTERS.length;
+  items.forEach(it=>{
+    const ph=PHASES[it.phase]||{cls:"p1",short:""};
+    html+=`<tr class="grow"><td class="g-name" data-go="${it.id}">${esc(it.name)}</td>`;
+    html+=`<td colspan="${COLS}" style="position:relative;padding:0">`;
+    html+=`<div style="display:grid;grid-template-columns:repeat(${COLS},1fr);height:50px">`;
+    for(let i=0;i<COLS;i++) html+=`<div class="g-cell"></div>`;
+    html+=`</div><div class="bar-layer">`;
+    const s=Math.max(0,Math.min(COLS-1,it.start)), e=Math.max(s,Math.min(COLS-1,it.end));
+    const left=(s/COLS)*100, width=((e-s+1)/COLS)*100;
+    html+=`<div class="bar ${ph.cls}${it.tentative?' tentative':''}" style="left:calc(${left}% + 6px);width:calc(${width}% - 12px)">${esc(it.eta)}</div>`;
+    html+=`</div></td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+
+  // summary table grouped by phase
+  html += `<div class="section-h"><h2>Initiative detail</h2><div class="legend">
+    <span><i class="swatch" style="background:#1f9d5a"></i>Live</span>
+    <span><i class="swatch" style="background:var(--accent)"></i>In progress</span>
+    <span><i class="swatch" style="background:#d08a17"></i>At risk</span>
+    <span><i class="swatch" style="background:#9aa6b6"></i>Planned</span>
+  </div></div>`;
+  html += `<div class="detail-card"><table class="detail"><thead><tr>
+    <th style="width:25%">Initiative</th><th style="width:12%">Status</th><th style="width:12%">ETA</th>
+    <th style="width:27%">Dependencies</th><th style="width:11%">Owner</th><th style="width:13%">Notes</th>
+  </tr></thead><tbody>`;
+  PHASE_ORDER.forEach(pk=>{
+    const group=items.filter(i=>i.phase===pk);
+    if(!group.length) return;
+    const ph=PHASES[pk];
+    html+=`<tr class="phase-row"><td colspan="6"><span class="pdot" style="background:${ph.color}"></span>${ph.label}</td></tr>`;
+    group.forEach(it=>{
+      const depsTop=(it.deps||[]).slice(0,3).map(d=>`<li>${esc(d)}</li>`).join("");
+      const more=(it.deps||[]).length>3?`<li style="color:var(--faint)">+${it.deps.length-3} more</li>`:"";
+      html+=`<tr class="clk" data-go="${it.id}">
+        <td><span class="init-name">${esc(it.name)}<span class="sub">${esc(it.sub||"")}</span></span></td>
+        <td><span class="pill ${it.status}">${STATUS[it.status]?STATUS[it.status].txt:it.status}</span></td>
+        <td><span class="eta">${esc(it.eta)}<small>${esc(it.etaNote||"")}</small></span></td>
+        <td><ul class="deps-mini">${depsTop}${more}</ul></td>
+        <td class="owner">${esc(it.owner||"")}</td>
+        <td class="owner">${esc(it.notes||"")}</td>
+      </tr>`;
+    });
+  });
+  html += `</tbody></table></div>`;
+
+  const view=document.getElementById("view");
+  view.innerHTML=html;
+  view.querySelectorAll("[data-go]").forEach(el=> el.onclick=()=>show(el.dataset.go));
+}
+
+/* ===================== editor (initiative tab) ===================== */
+function renderEditor(itemId){
+  const it = state.items.find(x=>x.id===itemId);
+  if(!it){ show("dash"); return; }
+  const view=document.getElementById("view");
+  const ph=PHASES[it.phase]||{color:"var(--muted)",label:""};
+
+  const opt=(val,cur,label)=>`<option value="${val}" ${val===cur?"selected":""}>${esc(label)}</option>`;
+  const qOpts=cur=>QUARTERS.map((q,i)=>opt(i,cur,q)).join("");
+  const phOpts=cur=>PHASE_ORDER.map(k=>opt(k,cur,PHASES[k].label)).join("");
+  const stOpts=cur=>Object.keys(STATUS).map(k=>opt(k,cur,STATUS[k].txt)).join("");
+
+  view.innerHTML = `
+  <div class="editor">
+    <div class="ed-top">
+      <div style="flex:1;min-width:240px">
+        <div class="crumb" style="color:${ph.color}">${esc(ph.label)}</div>
+        <div class="fld"><input class="big" id="f-name" value="${esc(it.name)}" placeholder="Initiative name"></div>
+        <div class="fld" style="margin-top:8px"><input id="f-sub" value="${esc(it.sub||"")}" placeholder="One-line description"></div>
+      </div>
+      <button class="tbtn danger" id="f-del">Delete initiative</button>
+    </div>
+
+    <div class="grid3">
+      <div class="fld"><label>Phase</label><select id="f-phase">${phOpts(it.phase)}</select></div>
+      <div class="fld"><label>Status</label><select id="f-status">${stOpts(it.status)}</select></div>
+      <div class="fld"><label>Tab label</label><input id="f-short" value="${esc(it.short||"")}" placeholder="Short name for the tab"></div>
+    </div>
+
+    <div class="grid3" style="margin-top:16px">
+      <div class="fld"><label>ETA</label><input id="f-eta" value="${esc(it.eta||"")}" placeholder="e.g. Q3 2026"></div>
+      <div class="fld"><label>ETA qualifier</label><input id="f-etaNote" value="${esc(it.etaNote||"")}" placeholder="target / estimate / committed"></div>
+      <div class="fld"><label>Owner</label><input id="f-owner" value="${esc(it.owner||"")}" placeholder="Owner / DRI"></div>
+    </div>
+
+    <div class="grid3" style="margin-top:16px">
+      <div class="fld"><label>Timeline start</label><select id="f-start">${qOpts(it.start)}</select></div>
+      <div class="fld"><label>Timeline end</label><select id="f-end">${qOpts(it.end)}</select></div>
+      <div class="fld"><label>Confidence</label>
+        <select id="f-tent">${opt("false",String(!!it.tentative),"Firm")}${opt("true",String(!!it.tentative),"Tentative (hatched bar)")}</select></div>
+    </div>
+
+    <div class="ed-block">
+      <h3>Dependencies / workstreams <button class="addbtn" id="add-dep">+ Add</button></h3>
+      <div id="deps"></div>
+    </div>
+
+    <div class="ed-block">
+      <h3>Milestones <button class="addbtn" id="add-ms">+ Add</button></h3>
+      <div class="ms-grid ms-head"><div>Milestone</div><div>Status</div><div>Target date</div><div></div></div>
+      <div id="ms"></div>
+    </div>
+
+    <div class="ed-block">
+      <h3>Notes / running log</h3>
+      <div class="fld"><textarea id="f-notes" placeholder="Add detail here as the initiative progresses — decisions, blockers, updates…">${esc(it.notes||"")}</textarea></div>
+      <div class="hint">Everything here is saved automatically and the Dashboard reflects it the next time you open that tab.</div>
+    </div>
+  </div>`;
+
+  // simple field bindings
+  const bind=(elId,prop,transform)=>{ const el=document.getElementById(elId);
+    el.addEventListener("input",()=>{ it[prop]= transform?transform(el.value):el.value; markDirty();
+      if(prop==="short"||prop==="name") renderTabs(); }); };
+  bind("f-name","name"); bind("f-sub","sub"); bind("f-short","short");
+  bind("f-eta","eta"); bind("f-etaNote","etaNote"); bind("f-owner","owner"); bind("f-notes","notes");
+  const bindSel=(elId,prop,transform)=>{ const el=document.getElementById(elId);
+    el.addEventListener("change",()=>{ it[prop]= transform?transform(el.value):el.value; markDirty();
+      if(prop==="phase"||prop==="short") renderTabs(); }); };
+  bindSel("f-phase","phase"); bindSel("f-status","status");
+  bindSel("f-start","start",v=>+v); bindSel("f-end","end",v=>+v);
+  bindSel("f-tent","tentative",v=>v==="true");
+
+  document.getElementById("f-del").onclick=()=>{
+    if(confirm("Delete “"+(it.name||"this initiative")+"”? This cannot be undone.")){
+      state.items=state.items.filter(x=>x.id!==it.id); markDirty(); show("dash");
+    }
+  };
+  document.getElementById("add-dep").onclick=()=>{ it.deps=it.deps||[]; it.deps.push(""); markDirty(); renderDeps(it); };
+  document.getElementById("add-ms").onclick=()=>{ it.milestones=it.milestones||[]; it.milestones.push({title:"",status:"plan",date:""}); markDirty(); renderMs(it); };
+  renderDeps(it); renderMs(it);
+  if(!editMode){
+    document.querySelectorAll("#view input, #view select, #view textarea").forEach(el=>el.disabled=true);
+    document.querySelectorAll("#view .addbtn, #view .rm, #f-del").forEach(el=>el.style.display="none");
+  }
+}
+
+function renderDeps(it){
+  const box=document.getElementById("deps"); if(!box) return;
+  box.innerHTML="";
+  (it.deps||[]).forEach((d,idx)=>{
+    const row=document.createElement("div"); row.className="listrow";
+    const inp=document.createElement("input"); inp.className="grow"; inp.value=d; inp.placeholder="Dependency / workstream";
+    inp.addEventListener("input",()=>{ it.deps[idx]=inp.value; markDirty(); });
+    const rm=document.createElement("button"); rm.className="rm"; rm.innerHTML="×"; rm.title="Remove";
+    rm.onclick=()=>{ it.deps.splice(idx,1); markDirty(); renderDeps(it); };
+    row.appendChild(inp); row.appendChild(rm); box.appendChild(row);
+  });
+  if(!(it.deps||[]).length) box.innerHTML='<div class="hint">No dependencies yet — click “Add”.</div>';
+}
+
+function renderMs(it){
+  const box=document.getElementById("ms"); if(!box) return;
+  box.innerHTML="";
+  (it.milestones||[]).forEach((m,idx)=>{
+    const row=document.createElement("div"); row.className="ms-grid"; row.style.marginBottom="8px";
+    const t=document.createElement("input"); t.value=m.title||""; t.placeholder="Milestone";
+    t.addEventListener("input",()=>{ m.title=t.value; markDirty(); });
+    const s=document.createElement("select");
+    Object.keys(STATUS).forEach(k=>{ const o=document.createElement("option"); o.value=k; o.textContent=STATUS[k].txt; if(k===m.status)o.selected=true; s.appendChild(o); });
+    s.addEventListener("change",()=>{ m.status=s.value; markDirty(); });
+    const d=document.createElement("input"); d.value=m.date||""; d.placeholder="e.g. Aug 2026";
+    d.addEventListener("input",()=>{ m.date=d.value; markDirty(); });
+    const rm=document.createElement("button"); rm.className="rm"; rm.innerHTML="×"; rm.title="Remove";
+    rm.onclick=()=>{ it.milestones.splice(idx,1); markDirty(); renderMs(it); };
+    row.appendChild(t); row.appendChild(s); row.appendChild(d); row.appendChild(rm); box.appendChild(row);
+  });
+  if(!(it.milestones||[]).length) box.innerHTML='<div class="hint">No milestones yet — click “Add”.</div>';
+}
+
+/* ===================== toolbar ===================== */
+function applyMode(){
+  const m=document.getElementById("btnMode");
+  if(m) m.innerHTML = editMode ? "🔒 Switch to view only" : "✎ Enable editing";
+  ["btnSave","btnAdd","btnImport","btnReset"].forEach(idn=>{ const b=document.getElementById(idn); if(b) b.style.display = editMode?"":"none"; });
+  const led=document.getElementById("led"), txt=document.getElementById("saveTxt");
+  if(!editMode){ led.style.background="var(--faint)"; led.style.boxShadow="none"; txt.textContent="View only — shared viewers can read but not edit"; }
+  else { led.style.background=""; led.style.boxShadow=""; led.classList.remove("dirty"); if(!dirty) txt.textContent="All changes saved"; }
+}
+
+function wireToolbar(){
+  document.getElementById("btnMode").onclick=()=>{ editMode=!editMode; applyMode(); show(active);
+    toast(editMode?"Editing enabled":"View only"); };
+  document.getElementById("btnSave").onclick=()=>{ save(); toast("Saved"); };
+  document.getElementById("btnAdd").onclick=()=>{
+    const it={id:id(),short:"New initiative",phase:"ecom",name:"New initiative",sub:"",
+      status:"ns",eta:"",etaNote:"estimate",start:0,end:0,tentative:true,owner:"TBD",
+      deps:[],milestones:[],notes:""};
+    state.items.push(it); markDirty(); show(it.id);
+  };
+  document.getElementById("btnExport").onclick=exportJSON;
+  document.getElementById("btnImport").onclick=()=>document.getElementById("fileImport").click();
+  document.getElementById("fileImport").onchange=importJSON;
+  document.getElementById("btnPrint").onclick=()=>{ if(active!=="dash") show("dash"); setTimeout(()=>window.print(),250); };
+  document.getElementById("btnReset").onclick=async()=>{
+    if(confirm("Reset to the original roadmap? Your edits will be lost (export a backup first if unsure).")){
+      state=seed(); await Store.set(KEY,JSON.stringify(state)); document.getElementById("docTitle").textContent=state.meta.title;
+      renderTabs(); show("dash"); toast("Reset to defaults");
+    }
+  };
+  applyMode();
+  document.getElementById("btnRefresh").onclick=async()=>{
+    try{
+      const raw=await Store.get(KEY);
+      if(raw){ const p=JSON.parse(raw); if(p&&p.items){ state=p;
+        document.getElementById("docTitle").textContent=state.meta&&state.meta.title?state.meta.title:"Product Roadmap — Living Document";
+        const keep = (active!=="dash" && state.items.find(i=>i.id===active)) ? active : "dash";
+        renderTabs(); show(keep); toast("Refreshed from server"); } }
+    }catch(e){ if(e.code===401) showLogin("Session expired — re-enter the password."); else toast("Refresh failed"); }
+  };
+  document.getElementById("btnLogout").onclick=()=>{ PASSWORD=""; try{sessionStorage.removeItem("rm_pass");}catch(_){} showLogin("Logged out."); };
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a");
+  const d=new Date(), stamp=d.toISOString().slice(0,10);
+  a.href=url; a.download="pmx_roadmap_"+stamp+".json"; a.click(); URL.revokeObjectURL(url);
+  toast("Backup downloaded");
+}
+function importJSON(e){
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const p=JSON.parse(r.result); if(p&&p.items){ state=p; if(!state.meta)state.meta={version:"v0.1",updated:nowStr(),title:"Product Roadmap — Living Document"};
+        document.getElementById("docTitle").textContent=state.meta.title||"Product Roadmap — Living Document";
+        save(); renderTabs(); show("dash"); toast("Backup imported"); }
+      else alert("That file doesn’t look like a roadmap backup."); }
+    catch(err){ alert("Could not read that file."); } };
+  r.readAsText(file); e.target.value="";
+}
+
+let toastTimer;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1800); }
+
+boot();
+</script>
+</body>
+</html>
